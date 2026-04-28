@@ -75,7 +75,7 @@ def get_jpg_file(path,ft,tt):
     plt.gca().xaxis.set_major_formatter(mdates.DateFormatter('%m/%d/%Y %H:%M:%S'))
     plt.gca().xaxis.set_major_locator(mdates.HourLocator(interval=5))
     db=Database(path)
-    hosts=db.get_hosts()
+    hosts=db.get_active_hosts_during(ft, tt)
     db.close()
     offset = 1
     y_order_label=[]
