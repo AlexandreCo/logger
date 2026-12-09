@@ -1,10 +1,56 @@
-<h3>Wifi daily logs</h3>
-<h4>valid arguments are from and to </h4>
+{% extends 'base.html' %}
+{% block content %}
+<section class="stats" aria-label="Résumé">
+  <div class="stat"><span class="stat-value" id="stat-online">–</span><span class="stat-label">connectés maintenant</span></div>
+  <div class="stat"><span class="stat-value" id="stat-active">–</span><span class="stat-label">actifs sur la période</span></div>
+  <div class="stat"><span class="stat-value" id="stat-known">–</span><span class="stat-label">appareils connus</span></div>
+  <div class="stat"><span class="stat-value stat-small" id="stat-update">–</span><span class="stat-label">dernier relevé</span></div>
+</section>
 
-<img src="{{ url_for('static', filename='images/lastday.png') }}" class="image" />
+<section class="toolbar" aria-label="Période et filtres">
+  <div class="segmented" role="group" aria-label="Période">
+    <button type="button" data-range="3600">1 h</button>
+    <button type="button" data-range="21600">6 h</button>
+    <button type="button" data-range="86400">24 h</button>
+    <button type="button" data-range="604800">7 j</button>
+    <button type="button" data-range="2592000">30 j</button>
+  </div>
+  <div class="shift">
+    <button type="button" id="prev" title="Période précédente" aria-label="Période précédente">‹</button>
+    <span id="range-label" class="range-label"></span>
+    <button type="button" id="next" title="Période suivante" aria-label="Période suivante">›</button>
+    <button type="button" id="now" title="Revenir à maintenant">Maintenant</button>
+  </div>
+  <details class="custom-range">
+    <summary>Dates…</summary>
+    <form id="custom-form">
+      <label>Du <input type="datetime-local" id="from-input" required></label>
+      <label>au <input type="datetime-local" id="to-input" required></label>
+      <button type="submit">Afficher</button>
+    </form>
+  </details>
+  <div class="filters">
+    <input type="search" id="search" placeholder="Rechercher un appareil…" aria-label="Rechercher un appareil">
+    <select id="type-filter" aria-label="Type d'appareil"><option value="">Tous les types</option></select>
+    <select id="sort" aria-label="Trier">
+      <option value="status">Trier : statut</option>
+      <option value="name">Trier : nom</option>
+      <option value="uptime">Trier : temps connecté</option>
+      <option value="type">Trier : type</option>
+    </select>
+    <label class="check"><input type="checkbox" id="show-idle"> Afficher les inactifs</label>
+  </div>
+</section>
 
-<style>
-  .image {
-    height: 480px;
-  }
-</style>
+<section class="card">
+  <div class="timeline" id="timeline" aria-live="polite">
+    <p class="empty">Chargement…</p>
+  </div>
+  <div class="legend">
+    <span><i class="sw on"></i>connecté</span>
+    <span><i class="sw off"></i>déconnecté</span>
+    <span><i class="sw unk"></i>pas de relevé</span>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>WifiLog.dashboard();</script>{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ info.name }} · Journal Wi-Fi{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('home') }}">‹ Tous les appareils</a></p>
+<section class="host-head">
+  <div>
+    <h1><span class="dot" id="host-dot"></span>{{ info.name }}</h1>
+    <p class="muted"><span class="badge" data-type="{{ info.type }}">{{ info.type }}</span> <code>{{ info.device_id }}</code></p>
+  </div>
+  <dl class="facts">
+    <div><dt>Vu la première fois</dt><dd data-ts="{{ info.first_activity }}"></dd></div>
+    <div><dt>Dernière activité</dt><dd data-ts="{{ info.last_activity }}"></dd></div>
+    <div><dt>Dernière fois joignable</dt><dd data-ts="{{ info.last_time_reachable }}"></dd></div>
+  </dl>
+</section>
+
+<section class="stats" aria-label="Temps connecté">
+  <div class="stat"><span class="stat-value" id="up-1">–</span><span class="stat-label">connecté sur 24 h</span></div>
+  <div class="stat"><span class="stat-value" id="up-7">–</span><span class="stat-label">connecté sur 7 j</span></div>
+  <div class="stat"><span class="stat-value" id="up-30">–</span><span class="stat-label">connecté sur 30 j</span></div>
+</section>
+
+<section class="card">
+  <h2>7 derniers jours</h2>
+  <div class="timeline days" id="days"></div>
+</section>
+
+<section class="card">
+  <h2>Historique des connexions</h2>
+  <table class="history">
+    <thead><tr><th>État</th><th>Début</th><th>Fin</th><th>Durée</th></tr></thead>
+    <tbody>
+    {% for c in changes %}
+      <tr>
+        <td><span class="pill {{ 'on' if c.state == 1 else 'off' }}">{{ 'connecté' if c.state == 1 else 'déconnecté' }}</span></td>
+        <td data-ts="{{ c.start }}"></td>
+        <td data-ts="{{ c.end }}"></td>
+        <td data-duration="{{ c.end - c.start }}"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+{% block scripts %}<script>WifiLog.hostPage({{ info.name|tojson }});</script>{% endblock %}

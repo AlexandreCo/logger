@@ -22,8 +22,8 @@ class Database:
         self.create()
 
     def get_last_host_state(self,primary_name):
-        sql = "SELECT * from devices where primary_name='" + str(primary_name) + "' ORDER BY id DESC LIMIT 1"
-        self.cursor.execute(sql)
+        sql = "SELECT * FROM devices WHERE primary_name=? ORDER BY id DESC LIMIT 1"
+        self.cursor.execute(sql, (str(primary_name),))
         rows = self.cursor.fetchall()
 
         if not len(rows):
@@ -39,20 +39,17 @@ class Database:
         else :
             current_datetime=timestamp
         datas = (current_datetime, id, primary_name, host_type, first_activity, last_activity, last_time_reachable, value)
-        sql = "INSERT INTO devices(timestamp, device_id, primary_name, host_type, first_activity, last_activity, last_time_reachable, value) VALUES" + str(
-            datas)
-        self.cursor.execute(sql)
+        sql = ("INSERT INTO devices(timestamp, device_id, primary_name, host_type, first_activity, last_activity,"
+               " last_time_reachable, value) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        self.cursor.execute(sql, datas)
 
     def update_host_value(self,host_id,last_activity,last_time_reachable, timestamp=None):
         if timestamp is None:
             current_datetime = int(datetime.timestamp(datetime.now()))
         else :
             current_datetime=timestamp
-        sql = ("UPDATE devices SET timestamp='" + str(current_datetime)
-               + "', last_activity='" + str(last_activity)
-               + "', last_time_reachable='" + str(last_time_reachable)
-               + "' " + "WHERE id=" + str(host_id))
-        self.cursor.execute(sql)
+        sql = "UPDATE devices SET timestamp=?, last_activity=?, last_time_reachable=? WHERE id=?"
+        self.cursor.execute(sql, (current_datetime, last_activity, last_time_reachable, host_id))
 
     def add_data(self,device_id,primary_name,host_type,first_activity,last_activity,last_time_reachable,value, timestamp=None):
         ret = self.get_last_host_state(primary_name)
@@ -77,13 +74,13 @@ class Database:
         return rows
 
     def get_host_data(self, host):
-        sql = 'SELECT * FROM devices where primary_name is "' + host+'"'
-        self.cursor.execute(sql)
+        sql = 'SELECT * FROM devices WHERE primary_name=? ORDER BY id'
+        self.cursor.execute(sql, (str(host),))
         rows = self.cursor.fetchall()
         return rows
 
     def get_all_data(self):
-        sql = 'SELECT * FROM devices'
+        sql = 'SELECT * FROM devices ORDER BY primary_name, id'
         self.cursor.execute(sql)
         rows = self.cursor.fetchall()
         return rows

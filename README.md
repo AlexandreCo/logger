@@ -57,9 +57,22 @@ crontab -e
 @reboot /home/freebox/server.sh
 ```
 
+The web page is at http://<server>:5000/ :
+
+- `/` : timeline of every device (1 h, 6 h, 24 h, 7 days, 30 days or custom dates, search, filter by type)
+- `/host/<name>` : one device, time connected, last 7 days and history of connections
+- `/api/timeline?from=<ts>&to=<ts>[&host=<name>]` : the same data as JSON
+- `/archive` : matplotlib graphs saved by `/snapshot`
+
+The database path can be given with `LOGGER_DB` (default: `hosts.db` in the current directory):
+
+```
+LOGGER_DB=/home/freebox/hosts.db /home/freebox/venv/bin/flask --app webserver.py run --host=0.0.0.0
+```
+
 ## take snapshot everyday
 
 ```
 crontab -e
-0 0 * * * curl 127.0.0.1:5000
+0 0 * * * curl -s 127.0.0.1:5000/snapshot > /dev/null
 ```
