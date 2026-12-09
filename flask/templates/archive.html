@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Archives · Journal Wi-Fi{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Graphiques archivés</h2>
+  <p class="muted">Un graphique est enregistré à chaque appel de <code>/snapshot</code> (par exemple chaque nuit par cron).
+    <a href="{{ url_for('snapshot') }}">Créer un graphique des dernières 24 h</a></p>
+  {% if files %}
+  <div class="archive-grid">
+    {% for f in files %}
+    <figure>
+      <a href="{{ url_for('static', filename='archive/' + f.file) }}"><img loading="lazy" src="{{ url_for('static', filename='archive/' + f.file) }}" alt="Graphique du {{ f.from }} au {{ f.to }}"></a>
+      <figcaption><span data-ts="{{ f.from }}"></span> → <span data-ts="{{ f.to }}"></span></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Aucun graphique archivé.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>WifiLog.formatDates(document);</script>{% endblock %}

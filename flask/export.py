@@ -1,3 +1,5 @@
+import matplotlib
+matplotlib.use('Agg')  # no display on the server
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import matplotlib.ticker as ticker

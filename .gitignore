@@ -1,0 +1,4 @@
+__pycache__/
+.idea/
+hosts.db
+flask/static/images/lastday.png
