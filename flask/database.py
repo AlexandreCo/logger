@@ -76,6 +76,15 @@ class Database:
         rows = self.cursor.fetchall()
         return rows
 
+    def get_active_hosts_during(self, ft, tt):
+        """Return hosts that had at least one active entry during [ft, tt]."""
+        sql = """
+        SELECT DISTINCT primary_name FROM devices
+        WHERE value = :active AND timestamp >= :ft AND timestamp <= :tt
+        """
+        self.cursor.execute(sql, {'active': cValue_active, 'ft': ft, 'tt': tt})
+        return self.cursor.fetchall()
+
     def get_host_data(self, host):
         sql = 'SELECT * FROM devices where primary_name is "' + host+'"'
         self.cursor.execute(sql)
